@@ -20,9 +20,9 @@ OUT_PDF = ROOT / "resume.pdf"
 TITLE = "Suhas Rahul Sachidanandan — Resume (Computer Vision / ML)"
 
 HEADER = f"""<div style="font-family: Arial, sans-serif; font-size: 7pt; color: #777;
-  width: 100%; padding: 0 0.65in; margin-top: 0.15in;">{html.escape(TITLE)}</div>"""
+  width: 100%; padding: 0 0.6in; margin-top: 0.15in;">{html.escape(TITLE)}</div>"""
 FOOTER = """<div style="font-family: Arial, sans-serif; font-size: 7pt; color: #777;
-  width: 100%; padding: 0 0.65in; margin-bottom: 0.15in; text-align: right;">
+  width: 100%; padding: 0 0.6in; margin-bottom: 0.15in; text-align: right;">
   Page <span class="pageNumber" style="font-size: 10pt; color: #111;"></span> of
   <span class="totalPages" style="font-size: 10pt; color: #111;"></span></div>"""
 
