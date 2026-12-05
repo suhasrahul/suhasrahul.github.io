@@ -276,7 +276,7 @@
     <ul class="stats">
       <li><b>4</b><span>hackathon builds</span></li>
       <li><b>2</b><span>research papers published</span></li>
-      <li><b>12</b><span>projects built</span></li>
+      <li><b>13</b><span>projects built</span></li>
       <li><b>3.9</b><span>M.S. GPA, Cleveland State</span></li>
     </ul>
   </div>
@@ -473,6 +473,19 @@
         </article>
 
         <!-- auto-projects: new project cards are inserted below this line by automation/sync_projects.py -->
+
+        <article class="card">
+          <div class="meta"><span class="badge">Research demo</span><span>Medical imaging · Computer vision</span></div>
+          <h3>OCT RetinaLayers: Retinal Layer Segmentation and Photoreceptor Biomarkers</h3>
+          <p>Segments 7 retinal layers and fluid in OCT B-scans from patients with diabetic macular edema, then measures photoreceptor and EZ thickness in micrometers. On patients it never saw in training, it matches the reference expert grader slightly better than a second expert grader does: <strong>mean Dice 0.818 vs 0.784</strong>.</p>
+          <ul>
+            <li>Trains a 6.5M-parameter <strong>MONAI 2D U-Net</strong> with Dice + cross-entropy on the Duke DME dataset (10 patients, 110 B-scans). Boundary curves are converted to 10-class masks, with pixels the graders left unannotated or uncertain ignored in both loss terms.</li>
+            <li>Evaluated with <strong>5-fold cross-validation split by patient</strong>, plus a test that catches patient leakage. Boundary error is 6.56 µm vs 6.47 µm for the second grader.</li>
+            <li>Photoreceptor thickness tracks the grader with 7.31 µm MAE and r = 0.951, checked with Bland-Altman analysis. A FiftyOne review sorts scans worst-first and shows that false-positive fluid is the main failure mode.</li>
+            <li>Ships as a <strong>FastAPI</strong> <code>/segment</code> endpoint with a Gradio UI mounted in the same app, packaged in a tested non-root Docker image.</li>
+          </ul>
+          <div class="tags"><span class="tag">PyTorch</span><span class="tag">MONAI</span><span class="tag">U-Net</span><span class="tag">FiftyOne</span><span class="tag">FastAPI</span><span class="tag">Docker</span></div>
+        </article>
 
         <article class="card">
           <div class="meta"><span class="badge">Released v2.1.0</span><span>macOS · Windows · Accessibility</span></div>
