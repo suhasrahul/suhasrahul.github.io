@@ -233,6 +233,12 @@ def write_up(facts: dict, card_examples: str, resume_examples: str) -> SimpleNam
 
 Write the portfolio card and resume entry for this repository."""
 
+    data = ask_claude(SYSTEM, prompt, WRITEUP_SCHEMA, facts["name"])
+    return SimpleNamespace(**data) if data else None
+
+
+def ask_claude(system: str, prompt: str, schema: dict, label: str) -> dict | None:
+    """Run Claude Code headless (your existing login, no API key) and return JSON matching schema."""
     claude = shutil.which("claude") or str(Path.home() / ".local/bin/claude")
     cmd = [
         claude, "-p",
@@ -241,15 +247,15 @@ Write the portfolio card and resume entry for this repository."""
         "--strict-mcp-config",
         "--disable-slash-commands",
         "--no-session-persistence",
-        "--system-prompt", SYSTEM,
+        "--system-prompt", system,
         "--output-format", "json",
-        "--json-schema", json.dumps(WRITEUP_SCHEMA),
+        "--json-schema", json.dumps(schema),
     ]
     try:
         out = subprocess.run(cmd, input=prompt, capture_output=True, text=True,
                              timeout=CLAUDE_TIMEOUT, cwd=Path.home())
     except subprocess.TimeoutExpired:
-        print(f"  ! Claude timed out on {facts['name']}; will retry next run", file=sys.stderr)
+        print(f"  ! Claude timed out on {label}; will retry next run", file=sys.stderr)
         return None
     try:
         result = json.loads(out.stdout)
@@ -257,10 +263,17 @@ Write the portfolio card and resume entry for this repository."""
         print(f"  ! claude -p failed ({out.returncode}): {(out.stderr or out.stdout)[-500:]}", file=sys.stderr)
         return None
     data = result.get("structured_output")
-    if result.get("is_error") or not isinstance(data, dict) or set(data) != set(FIELDS):
-        print(f"  ! no usable write-up for {facts['name']}: {str(result.get('result'))[:300]}", file=sys.stderr)
+    if result.get("is_error") or not isinstance(data, dict) or set(data) != set(schema["properties"]):
+        print(f"  ! no usable answer for {label}: {str(result.get('result'))[:300]}", file=sys.stderr)
         return None
-    return SimpleNamespace(**data)
+    return data
+
+
+def write_summary(line: str) -> None:
+    """Append a line to the pull request summary (run_daily.sh sets the file)."""
+    if path := os.environ.get("PORTFOLIO_SUMMARY_FILE"):
+        with open(path, "a") as f:
+            f.write(line + "\n")
 
 
 # --------------------------------------------------------------------------- rendering
@@ -426,6 +439,7 @@ def main() -> int:
         state["repos"][name] = {"status": "added", "date": today, "title": w.title}
         added.append(w.title)
         print(f"  added: {w.title}")
+        write_summary(f"- New project: **{w.title}**")
 
     if args.dry_run:
         return 0
