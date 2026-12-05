@@ -323,9 +323,11 @@
             <li>Develop the LLM microservice behind Saayam's help-request platform, which classifies incoming requests into categories, generates subjects and answers, and finds relevant organizations.</li>
             <li>Work with a multi-provider model chain: open-weights models served on Groq with Gemini as fallback, orchestrated with LangGraph.</li>
             <li>During onboarding, built a tool-calling emergency-number lookup and a 32-case evaluation harness for the subject generator.</li>
-            <li>Contribute to model-reliability work: detecting provider failures and making outages surface as clear errors instead of silent fallbacks.</li>
+            <li>Built a daily health probe that calls every configured model, fallbacks included, and publishes reachability, error class and latency to CloudWatch, with an alarm that also fires if the probe stops running.</li>
+            <li>Covered it with 28 hermetic tests checked by injected bugs, and wrote the on-call runbook mapping each provider error to who acts and how.</li>
+            <li>Researched location-lookup providers for the Emergency Contacts launch and recommended a setup that stays within free-tier rate limits, with fallbacks for when a lookup fails.</li>
           </ul>
-          <div class="tags"><span class="tag">Python</span><span class="tag">LangGraph</span><span class="tag">Groq</span><span class="tag">Gemini</span><span class="tag">pytest</span><span class="tag">AWS Lambda</span></div>
+          <div class="tags"><span class="tag">Python</span><span class="tag">LangGraph</span><span class="tag">Groq</span><span class="tag">Gemini</span><span class="tag">pytest</span><span class="tag">AWS Lambda</span><span class="tag">CloudWatch</span></div>
         </div>
 
         <div class="job">

@@ -89,6 +89,9 @@ Machine learning engineer focused on computer vision, image processing, and on-d
 
 - Contribute to LLM-powered services for a nonprofit platform that matches people’s help requests with volunteers, built on hosted language models (Groq) and AWS Lambda.
 - Set up and tested the LLM request-categorization service; identified taxonomy gaps and overlapping categories that lead to plausible but incorrect classifications.
+- Built a daily health probe for the service's LLM chain: it calls every configured model, fallbacks included, records reachability, error class and latency as CloudWatch metrics, and feeds an alarm that also fires if the probe itself stops running.
+- Covered the probe with 28 hermetic tests checked by deliberately injected bugs, and wrote the on-call runbook that maps each provider error to who acts and how.
+- Researched location-lookup providers for the Emergency Contacts launch and recommended a free-tier geocoder with public Nominatim as fallback plus an offline IP database, keeping lookups within rate limits.
 
 **IT Intern** | Smart Infotech, India | Aug 2022 – Feb 2023
 
