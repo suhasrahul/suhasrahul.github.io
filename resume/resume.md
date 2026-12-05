@@ -30,6 +30,12 @@ Machine learning engineer focused on computer vision, image processing, and on-d
 
 <!-- auto-projects: new projects are inserted below this line by automation/sync_projects.py -->
 
+**OCT RetinaLayers: Retinal Layer Segmentation and Photoreceptor Biomarkers** | Python, PyTorch, MONAI, FiftyOne, FastAPI, Gradio, Docker | Research demo
+
+- Trained a MONAI U-Net to segment 7 retinal layers and fluid in OCT B-scans from the Duke DME dataset. Under 5-fold cross-validation split by patient, it reached a mean Dice of 0.818 against the reference grader, above the 0.784 agreement between the two expert graders.
+- Derived photoreceptor and EZ thickness biomarkers from the predicted masks. Photoreceptor thickness reached 7.31 µm MAE and r = 0.951 against the expert, validated with Bland-Altman analysis, and a FiftyOne failure review traced most errors to false-positive fluid.
+- Packaged the model as a FastAPI segmentation API with a Gradio UI in a tested, non-root Docker image that returns thickness metrics, a confidence score and a class mask.
+
 **HueInvert: Hue-Preserving Dark Mode for Any Window** | Swift, ScreenCaptureKit, Metal, Rust, Direct3D 11, HLSL | Released v2.1.0, macOS and Windows
 
 - Built a menu-bar (macOS) and system-tray (Windows) accessibility app that darkens a single window with one shortcut while keeping every color's hue, so red errors stay red and blue links stay blue; aimed at light sensitivity, low vision, and eye strain.
