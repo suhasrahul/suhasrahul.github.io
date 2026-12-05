@@ -14,17 +14,17 @@ Machine learning engineer focused on computer vision, image processing, and on-d
 
 ## Technical Skills
 
-**Computer Vision and Image Processing:** image classification, image segmentation, color and tone analysis, histogram analysis, Laplacian sharpness estimation, GPU image processing, differentiable rendering, MediaPipe
+**Computer Vision and Image Processing:** image classification, image segmentation, medical image segmentation (retinal OCT), color and tone analysis, histogram analysis, Laplacian sharpness estimation, GPU image processing, real-time window capture, differentiable rendering, MediaPipe
 
-**Machine Learning:** PyTorch, TensorFlow, Keras, TensorFlow Lite, scikit-learn, CNNs, MobileNetV3, LSTM, Random Forest, XGBoost, INT8 quantization, model evaluation (ROC-AUC, recall, MAE, SSIM, PSNR)
+**Machine Learning:** PyTorch, MONAI, TensorFlow, Keras, TensorFlow Lite, scikit-learn, CNNs, U-Net, MobileNetV3, LSTM, Random Forest, XGBoost, INT8 quantization, FiftyOne, model evaluation (Dice, ROC-AUC, recall, MAE, SSIM, PSNR)
 
 **Agentic AI and LLMs:** Hermes Agent, OpenClaw, Cline, Composio, Parallel (Search, Extract), LLM APIs (Groq, Gemini), tool calling, Telegram bots, Playwright, axe-core
 
-**Languages:** Python, Dart, C++, C, SQL, R, Java, JavaScript, GLSL, Bash
+**Languages:** Python, Swift, Rust, Dart, C++, C, SQL, R, Java, JavaScript, GLSL, HLSL, Bash
 
-**Mobile and Graphics:** Flutter, Riverpod, GLSL fragment shaders, OpenGL, Android Studio
+**Apps and Graphics:** Flutter, Riverpod, SwiftUI, AppKit, ScreenCaptureKit, Metal, Direct3D 11, Windows.Graphics.Capture, GLSL and HLSL shaders, OpenGL, Android Studio
 
-**Infrastructure and Data:** Docker, Linux, Proxmox, Git, AWS, Azure, Google Colab, MySQL, MongoDB, pandas, NumPy, Tableau, ETL
+**Infrastructure and Data:** Docker, FastAPI, Gradio, GitHub Actions, Linux, Proxmox, Git, AWS, Azure, Google Colab, MySQL, MongoDB, pandas, NumPy, Tableau, ETL
 
 ## Projects
 
