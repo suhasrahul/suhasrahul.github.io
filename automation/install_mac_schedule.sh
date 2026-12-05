@@ -1,5 +1,5 @@
 #!/bin/bash
-# Schedule automation/run_daily.sh on this Mac: every day at 9:00, and at login /
+# Schedule automation/run_daily.sh on this Mac: every day at 13:00 (1 PM), and at login /
 # wake if that time was missed. Log: ~/Library/Logs/portfolio-sync.log
 #
 #   automation/install_mac_schedule.sh             # install or update
@@ -40,7 +40,7 @@ cat > "$PLIST" <<EOF
   <key>Label</key><string>$LABEL</string>
   <key>ProgramArguments</key><array><string>$SCRIPT</string></array>
   <key>EnvironmentVariables</key><dict><key>PATH</key><string>$path</string></dict>
-  <key>StartCalendarInterval</key><dict><key>Hour</key><integer>9</integer><key>Minute</key><integer>0</integer></dict>
+  <key>StartCalendarInterval</key><dict><key>Hour</key><integer>13</integer><key>Minute</key><integer>0</integer></dict>
   <key>RunAtLoad</key><true/>
   <key>StandardOutPath</key><string>$LOG</string>
   <key>StandardErrorPath</key><string>$LOG</string>
@@ -49,4 +49,4 @@ cat > "$PLIST" <<EOF
 EOF
 
 launchctl bootstrap "gui/$(id -u)" "$PLIST"
-echo "installed: runs daily at 9:00 (or at next login/wake if missed). Log: $LOG"
+echo "installed: runs daily at 1 PM (or at next login/wake if missed). Log: $LOG"

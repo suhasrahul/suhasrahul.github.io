@@ -17,7 +17,7 @@ This is the source for my personal portfolio: a single static `index.html`, serv
 
 ## Automatic project updates
 
-A daily job on my Mac (`automation/run_daily.sh`, scheduled by launchd for 9 AM, or the next login or wake if missed) checks every repo of mine, public or private, that isn't in `automation/state.json` yet. It uses my existing `gh` and Claude Code logins, so there are no API keys.
+A daily job on my Mac (`automation/run_daily.sh`, scheduled by launchd for 1 PM, or the next login or wake if missed) checks every repo of mine, public or private, that isn't in `automation/state.json` yet. It uses my existing `gh` and Claude Code logins, so there are no API keys.
 
 1. **README length check:** it needs at least 200 words of prose over 10 lines (code blocks, badges, images and headings don't count). Shorter READMEs are checked again the next day.
 2. **Draft check:** Claude reads the README. If it is still a draft (placeholders, TODOs, empty sections), the repo is marked `waiting` and looked at again only when the README changes.
