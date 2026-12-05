@@ -1,6 +1,6 @@
 name: Sync new GitHub projects
 
-# Daily check for new public repos; opens a pull request that adds each one to
+# Daily check for new repos (public and private) with a finished README; opens a pull request that adds each one to
 # index.html and resume.pdf. Run it by hand from the Actions tab at any time.
 on:
   schedule:
@@ -54,7 +54,9 @@ jobs:
         id: sync
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          GITHUB_TOKEN: ${{ github.token }}
+          # A read-only token for your account, so private repos are seen too.
+          # Without it, the built-in token only sees public repos.
+          GITHUB_TOKEN: ${{ secrets.PORTFOLIO_GH_TOKEN || github.token }}
           ONLY_REPO: ${{ inputs.repo }}
         run: |
           if [ -n "$ONLY_REPO" ]; then
