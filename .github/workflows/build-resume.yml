@@ -1,0 +1,36 @@
+name: Build resume PDF
+
+# Rebuilds resume.pdf whenever resume/resume.md or resume/resume.css changes on
+# any branch, including edits you make to an automated sync PR.
+on:
+  push:
+    paths:
+      - "resume/**"
+      - "automation/build_resume.py"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: automation/requirements.txt
+      - run: pip install markdown playwright
+      - run: |
+          sudo apt-get install -y -q fonts-liberation fonts-dejavu-core
+          python -m playwright install --with-deps chromium
+          python automation/build_resume.py
+      - name: Commit resume.pdf
+        run: |
+          git diff --quiet -- resume.pdf && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Rebuild resume.pdf" -- resume.pdf
+          git push

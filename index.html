@@ -472,16 +472,19 @@
           <div class="tags"><span class="tag">Flutter</span><span class="tag">GLSL</span><span class="tag">PyTorch</span><span class="tag">TFLite INT8</span><span class="tag">MobileNetV3</span><span class="tag">MediaPipe</span></div>
         </article>
 
+        <!-- auto-projects: new project cards are inserted below this line by automation/sync_projects.py -->
+
         <article class="card">
-          <div class="meta"><span class="badge">Released v0.2.0</span><span>macOS · Accessibility</span></div>
-          <h3>HueInvert: Hue-Preserving Dark Mode for Any macOS Window</h3>
-          <p>A menu-bar app that turns a single window dark with <strong>ctrl + I</strong> while keeping every color's hue, so red errors stay red and blue links stay blue. Built for light sensitivity, low vision and eye strain; a macOS take on GNOME's True Color Invert.</p>
+          <div class="meta"><span class="badge">Released v2.1.0</span><span>macOS · Windows · Accessibility</span></div>
+          <h3>HueInvert: Hue-Preserving Dark Mode for Any Window</h3>
+          <p>A menu-bar and system-tray app that turns a single window dark with one shortcut while keeping every color's hue, so red errors stay red and blue links stay blue. Built for light sensitivity, low vision and eye strain; a macOS and Windows take on GNOME's True Color Invert.</p>
           <ul>
             <li>Captures the window with ScreenCaptureKit, inverts only HSL lightness in a Metal shader, <code>rgb + (1 − max − min)</code>, and draws it into a click-through overlay synced to the display refresh.</li>
+            <li>The Windows app, written in Rust, runs the same math in a Direct3D 11 HLSL shader on Windows.Graphics.Capture frames and follows the window with WinEvent hooks.</li>
             <li>Privacy by design: no network code and nothing written to disk; frames live in GPU memory for milliseconds.</li>
-            <li>Ships as a universal DMG with a SwiftUI onboarding guide that detects and repairs stale Screen Recording permissions.</li>
+            <li>Ships as a universal DMG and x64/ARM64 Windows installers, published through Homebrew and winget.</li>
           </ul>
-          <div class="tags"><span class="tag">Swift</span><span class="tag">ScreenCaptureKit</span><span class="tag">Metal</span><span class="tag">SwiftUI</span><span class="tag">AppKit</span></div>
+          <div class="tags"><span class="tag">Swift</span><span class="tag">ScreenCaptureKit</span><span class="tag">Metal</span><span class="tag">Rust</span><span class="tag">Direct3D 11</span></div>
           <div class="links"><a href="https://github.com/suhasrahul/HueInvert">Repo →</a><a href="https://github.com/suhasrahul/HueInvert/releases/latest">Download →</a></div>
         </article>
 

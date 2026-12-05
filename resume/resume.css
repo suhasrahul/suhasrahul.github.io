@@ -1,0 +1,39 @@
+/* Print styles for resume.pdf (rendered by automation/build_resume.py). */
+@page { size: Letter; margin: 0.6in 0.65in 0.6in 0.65in; }
+
+html { -webkit-print-color-adjust: exact; }
+body {
+  font-family: "Liberation Sans", Arial, Helvetica, sans-serif;
+  font-size: 10.5pt;
+  line-height: 1.38;
+  color: #111;
+  margin: 0;
+}
+
+h1 {
+  font-family: "DejaVu Serif", Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  font-size: 26pt;
+  margin: 0 0 4pt;
+}
+h1 + p { margin-top: 0; }
+
+h2 {
+  font-family: "DejaVu Serif", Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  font-size: 16pt;
+  margin: 14pt 0 7pt;
+  padding-bottom: 2pt;
+  border-bottom: 0.75pt solid #bbb;
+  break-after: avoid;
+}
+
+p { margin: 0 0 6pt; }
+strong { font-weight: 700; }
+a { color: inherit; text-decoration: none; }
+
+/* An entry heading line ("**Title** | stack | context") sits right on its bullets. */
+p:has(+ ul) { margin-bottom: 1pt; break-after: avoid; }
+
+ul { margin: 0 0 5pt; padding-left: 22pt; }
+li { margin: 2pt 0; padding-left: 2pt; break-inside: avoid; }

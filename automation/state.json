@@ -1,0 +1,120 @@
+{
+  "repos": {
+    "A5": {
+      "status": "preexisting",
+      "date": "2026-12-04"
+    },
+    "ai-photo-editor": {
+      "status": "preexisting",
+      "date": "2026-12-04"
+    },
+    "AI_photo_editor": {
+      "status": "preexisting",
+      "date": "2026-12-04"
+    },
+    "BI": {
+      "status": "preexisting",
+      "date": "2026-12-04"
+    },
+    "CBDC-vs-Stablecoins": {
+      "status": "preexisting",
+      "date": "2026-12-04"
+    },
+    "Computer-Graphics-lab-and-Polygon-Animation": {
+      "status": "preexisting",
+      "date": "2026-12-04"
+    },
+    "Data-Mining": {
+      "status": "preexisting",
+      "date": "2026-12-04"
+    },
+    "Data-Visualization": {
+      "status": "preexisting",
+      "date": "2026-12-04"
+    },
+    "DepartmentalStoreDB": {
+      "status": "preexisting",
+      "date": "2026-12-04"
+    },
+    "desktop-tutorial": {
+      "status": "preexisting",
+      "date": "2026-12-04"
+    },
+    "DOTFILES": {
+      "status": "preexisting",
+      "date": "2026-12-04"
+    },
+    "fashion-finder-bot": {
+      "status": "preexisting",
+      "date": "2026-12-04"
+    },
+    "Google-Data-Analytics-Notes-and-R-Programming": {
+      "status": "preexisting",
+      "date": "2026-12-04"
+    },
+    "hoardr": {
+      "status": "preexisting",
+      "date": "2026-12-04"
+    },
+    "HueInvert": {
+      "status": "preexisting",
+      "date": "2026-12-04"
+    },
+    "Itinerary-Planner": {
+      "status": "preexisting",
+      "date": "2026-12-04"
+    },
+    "Lofi-Music-Player-MAD-Project-SEM-6-VTU-": {
+      "status": "preexisting",
+      "date": "2026-12-04"
+    },
+    "my-catppuccin-theme-refrence": {
+      "status": "preexisting",
+      "date": "2026-12-04"
+    },
+    "photo-editor": {
+      "status": "preexisting",
+      "date": "2026-12-04"
+    },
+    "Predicting-Insurance-Discount-Tiers-Using-Wearable-Activity": {
+      "status": "preexisting",
+      "date": "2026-12-04"
+    },
+    "Retinal-Disease-Detection-using-CNN-model-with-Binary-Classification-": {
+      "status": "preexisting",
+      "date": "2026-12-04"
+    },
+    "sample": {
+      "status": "preexisting",
+      "date": "2026-12-04"
+    },
+    "silent-breakage-agent": {
+      "status": "preexisting",
+      "date": "2026-12-04"
+    },
+    "Small-and-medium-sized-network-using-IPv6-protocol--Packet-Tracer-": {
+      "status": "preexisting",
+      "date": "2026-12-04"
+    },
+    "Smart-Cities": {
+      "status": "preexisting",
+      "date": "2026-12-04"
+    },
+    "Stock-Prediction-using-LSTM": {
+      "status": "preexisting",
+      "date": "2026-12-04"
+    },
+    "suhasrahul": {
+      "status": "preexisting",
+      "date": "2026-12-04"
+    },
+    "suhasrahul.github.io": {
+      "status": "preexisting",
+      "date": "2026-12-04"
+    },
+    "winget-pkgs": {
+      "status": "preexisting",
+      "date": "2026-12-04"
+    }
+  }
+}

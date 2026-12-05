@@ -1,0 +1,102 @@
+name: Sync new GitHub projects
+
+# Daily check for new public repos; opens a pull request that adds each one to
+# index.html and resume.pdf. Run it by hand from the Actions tab at any time.
+on:
+  schedule:
+    - cron: "0 15 * * *" # 07:00 Pacific
+  workflow_dispatch:
+    inputs:
+      repo:
+        description: "Only this repo (optional; also re-tries one that was skipped)"
+        required: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: sync-projects
+  cancel-in-progress: false
+
+env:
+  PR_BRANCH: auto/new-projects
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Don't regenerate (and overwrite your edits to) a PR you haven't merged yet.
+      - name: Skip if a sync PR is already open
+        id: open
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          n=$(gh pr list --head "$PR_BRANCH" --state open --json number --jq length)
+          echo "open=$n" >> "$GITHUB_OUTPUT"
+          [ "$n" = "0" ] || echo "::notice::A sync PR is already open; merge or close it first."
+
+      - uses: actions/setup-python@v5
+        if: steps.open.outputs.open == '0'
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: automation/requirements.txt
+
+      - name: Install
+        if: steps.open.outputs.open == '0'
+        run: pip install -r automation/requirements.txt
+
+      - name: Find and write up new projects
+        if: steps.open.outputs.open == '0'
+        id: sync
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GITHUB_TOKEN: ${{ github.token }}
+          ONLY_REPO: ${{ inputs.repo }}
+        run: |
+          if [ -n "$ONLY_REPO" ]; then
+            python automation/sync_projects.py --repo "$ONLY_REPO"
+          else
+            python automation/sync_projects.py
+          fi
+
+      - name: Rebuild resume.pdf
+        if: steps.open.outputs.open == '0' && steps.sync.outputs.count != '0' && steps.sync.outputs.count != ''
+        run: |
+          sudo apt-get install -y -q fonts-liberation fonts-dejavu-core
+          python -m playwright install --with-deps chromium
+          python automation/build_resume.py
+
+      # Repos Claude judged not worth showing: record them on main so they aren't re-checked.
+      - name: Record skipped repos
+        if: steps.open.outputs.open == '0' && (steps.sync.outputs.count == '0' || steps.sync.outputs.count == '')
+        run: |
+          git diff --quiet -- automation/state.json && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Record repos skipped by project sync" -- automation/state.json
+          git push
+
+      - name: Open pull request
+        if: steps.open.outputs.open == '0' && steps.sync.outputs.count != '0' && steps.sync.outputs.count != ''
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: ${{ env.PR_BRANCH }}
+          delete-branch: true
+          commit-message: "Add new projects: ${{ join(fromJSON(steps.sync.outputs.added || '[]'), ', ') }}"
+          title: "Add new projects to portfolio and resume"
+          body: |
+            New public repos found: **${{ join(fromJSON(steps.sync.outputs.added || '[]'), ', ') }}**
+
+            Claude wrote these from each repo's README. Check the wording and facts, edit on this branch if needed, then merge to publish.
+
+            Changed: `index.html` (cards + project count), `resume/resume.md`, `resume.pdf`, `automation/state.json`.
+            Repos Claude judged not worth showing are recorded in `automation/state.json` as `skipped`.
+          add-paths: |
+            index.html
+            resume.pdf
+            resume/resume.md
+            automation/state.json
