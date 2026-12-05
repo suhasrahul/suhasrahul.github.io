@@ -30,9 +30,11 @@ Usage:
   python automation/sync_projects.py --dry-run       # print what would be written, change nothing
   python automation/sync_projects.py --list          # list new repos and stop (no Claude calls)
 
-Env: ANTHROPIC_API_KEY (or an `ant auth login` profile); GITHUB_TOKEN, a token
-that can read the owner's private repos (without one, only public repos are seen;
-locally `GITHUB_TOKEN=$(gh auth token)` works); PORTFOLIO_OWNER (default: GITHUB_REPOSITORY_OWNER
+automation/run_daily.sh runs this every day from launchd and opens the pull request.
+
+Needs no API keys: Claude is run through the Claude Code CLI (`claude -p`) with your
+existing login, and GitHub is read with your `gh` login (which sees private repos).
+Env (optional): GITHUB_TOKEN to override the gh token; PORTFOLIO_OWNER (default: GITHUB_REPOSITORY_OWNER
 or suhasrahul).
 """
 
@@ -45,13 +47,13 @@ import html
 import json
 import os
 import re
+import shutil
+import subprocess
 import sys
 import urllib.error
 import urllib.request
 from pathlib import Path
-
-import anthropic
-from pydantic import BaseModel, Field
+from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parent.parent
 INDEX = ROOT / "index.html"
@@ -67,17 +69,30 @@ MIN_README_WORDS = 200  # prose words, excluding code, badges, images, headings,
 MIN_README_LINES = 10   # lines of prose
 FINAL_STATUSES = {"preexisting", "added", "skipped"}
 
-MODEL = "claude-opus-5-5"
+MODEL = "opus"  # Claude Code model alias
+CLAUDE_TIMEOUT = 600  # seconds per repo
 
 
 # --------------------------------------------------------------------------- GitHub
+
+def github_token() -> str:
+    if token := os.environ.get("GITHUB_TOKEN"):
+        return token
+    gh_bin = shutil.which("gh")
+    if gh_bin:
+        out = subprocess.run([gh_bin, "auth", "token"], capture_output=True, text=True)
+        if out.returncode == 0:
+            os.environ["GITHUB_TOKEN"] = out.stdout.strip()
+            return os.environ["GITHUB_TOKEN"]
+    return ""
+
 
 def gh(path: str, raw: bool = False):
     req = urllib.request.Request(f"https://api.github.com{path}")
     req.add_header("Accept", "application/vnd.github.raw" if raw else "application/vnd.github+json")
     req.add_header("X-GitHub-Api-Version", "2022-11-28")
     req.add_header("User-Agent", "portfolio-sync")
-    if token := os.environ.get("GITHUB_TOKEN"):
+    if token := github_token():
         req.add_header("Authorization", f"Bearer {token}")
     try:
         with urllib.request.urlopen(req, timeout=30) as r:
@@ -91,7 +106,7 @@ def gh(path: str, raw: bool = False):
 
 def list_repos(owner: str) -> list[dict]:
     """The owner's repos, private ones included when the token belongs to the owner."""
-    me = gh("/user") if os.environ.get("GITHUB_TOKEN") else None
+    me = gh("/user") if github_token() else None
     if me and me.get("login", "").lower() == owner.lower():
         path = "/user/repos?affiliation=owner&visibility=all"
     else:
@@ -151,20 +166,30 @@ def repo_facts(owner: str, repo: dict, readme: str) -> dict:
 
 # --------------------------------------------------------------------------- Claude
 
-class Writeup(BaseModel):
-    readme_ready: bool = Field(description="False if the README is still a draft: placeholder or template text, TODO/TBD/'coming soon' where the core description should be, mostly empty sections, or notes to self rather than a finished description of the project.")
-    not_ready_reason: str = Field(description="What is unfinished about the README; empty when readme_ready is true.")
-    include: bool = Field(description="False if this repo is not a real project worth showing (empty, a template, dotfiles, a course exercise, a fork-like copy, a config or test repo).")
-    skip_reason: str = Field(description="Why include is false; empty when include is true.")
-    badge: str = Field(description="Short status badge such as 'Released v1.2.0', 'In progress', 'Live', 'Hackathon build'; empty for none.")
-    category: str = Field(description="One or two areas joined with ' · ', e.g. 'macOS · Accessibility' or 'Agentic AI · Infrastructure'.")
-    title: str = Field(description="Card and resume title, e.g. 'HueInvert: Hue-Preserving Dark Mode for Any macOS Window'.")
-    summary: str = Field(description="One or two sentences for the card. May use **bold** and `code`.")
-    bullets: list[str] = Field(description="Zero to four card bullets with concrete technical detail. May use **bold** and `code`.")
-    tags: list[str] = Field(description="Three to six tech tags, most important first.")
-    resume_stack: list[str] = Field(description="Technologies for the resume heading line, three to seven.")
-    resume_context: str = Field(description="Optional resume context such as 'In progress', 'Released v0.2.0' or a hackathon name and date; empty for none.")
-    resume_bullets: list[str] = Field(description="Two or three resume bullets starting with a past-tense or present-tense verb. Plain text, no markdown.")
+FIELDS = {  # name: (JSON type, description)
+    "readme_ready": ("boolean", "False if the README is still a draft: placeholder or template text, TODO/TBD/'coming soon' where the core description should be, mostly empty sections, or notes to self rather than a finished description of the project."),
+    "not_ready_reason": ("string", "What is unfinished about the README; empty when readme_ready is true."),
+    "include": ("boolean", "False if this repo is not a real project worth showing (empty, a template, dotfiles, a course exercise, a fork-like copy, a config or test repo)."),
+    "skip_reason": ("string", "Why include is false; empty when include is true."),
+    "badge": ("string", "Short status badge such as 'Released v1.2.0', 'In progress', 'Live', 'Hackathon build'; empty for none."),
+    "category": ("string", "One or two areas joined with ' · ', e.g. 'macOS · Accessibility' or 'Agentic AI · Infrastructure'."),
+    "title": ("string", "Card and resume title, e.g. 'HueInvert: Hue-Preserving Dark Mode for Any macOS Window'."),
+    "summary": ("string", "One or two sentences for the card. May use **bold** and `code`."),
+    "bullets": ("array", "Zero to four card bullets with concrete technical detail. May use **bold** and `code`."),
+    "tags": ("array", "Three to six tech tags, most important first."),
+    "resume_stack": ("array", "Technologies for the resume heading line, three to seven."),
+    "resume_context": ("string", "Optional resume context such as 'In progress', 'Released v0.2.0' or a hackathon name and date; empty for none."),
+    "resume_bullets": ("array", "Two or three resume bullets starting with a past-tense or present-tense verb. Plain text, no markdown."),
+}
+WRITEUP_SCHEMA = {
+    "type": "object",
+    "properties": {
+        k: ({"type": "array", "items": {"type": "string"}} if t == "array" else {"type": t}) | {"description": d}
+        for k, (t, d) in FIELDS.items()
+    },
+    "required": list(FIELDS),
+    "additionalProperties": False,
+}
 
 
 SYSTEM = """You write portfolio cards and resume entries for a machine learning engineer's \
@@ -187,7 +212,7 @@ Set include to false for repositories that are not a real project to show: empty
 near-empty repos, templates, dotfiles, course exercises, notes, profile or config repos."""
 
 
-def write_up(client: anthropic.Anthropic, facts: dict, card_examples: str, resume_examples: str) -> Writeup | None:
+def write_up(facts: dict, card_examples: str, resume_examples: str) -> SimpleNamespace | None:
     readme_note = " (cut short: the README is longer than this)" if facts["readme_truncated"] else ""
     meta = {k: v for k, v in facts.items() if k not in ("readme", "readme_truncated")}
     prompt = f"""<existing_portfolio_cards>
@@ -208,23 +233,34 @@ def write_up(client: anthropic.Anthropic, facts: dict, card_examples: str, resum
 
 Write the portfolio card and resume entry for this repository."""
 
-    response = client.beta.messages.parse(
-        model=MODEL,
-        max_tokens=16000,
-        betas=["server-side-fallback-2026-07-01"],
-        fallbacks="default",
-        output_config={"effort": "high"},
-        system=SYSTEM,
-        messages=[{"role": "user", "content": prompt}],
-        output_format=Writeup,
-    )
-    if response.stop_reason == "refusal":
-        print(f"  ! Claude declined to write up {facts['name']}; leaving it for next run", file=sys.stderr)
+    claude = shutil.which("claude") or str(Path.home() / ".local/bin/claude")
+    cmd = [
+        claude, "-p",
+        "--model", MODEL,
+        "--tools", "",                 # no file, shell or web access: it only writes text
+        "--strict-mcp-config",
+        "--disable-slash-commands",
+        "--no-session-persistence",
+        "--system-prompt", SYSTEM,
+        "--output-format", "json",
+        "--json-schema", json.dumps(WRITEUP_SCHEMA),
+    ]
+    try:
+        out = subprocess.run(cmd, input=prompt, capture_output=True, text=True,
+                             timeout=CLAUDE_TIMEOUT, cwd=Path.home())
+    except subprocess.TimeoutExpired:
+        print(f"  ! Claude timed out on {facts['name']}; will retry next run", file=sys.stderr)
         return None
-    if response.stop_reason == "max_tokens":
-        print(f"  ! response for {facts['name']} hit max_tokens; leaving it for next run", file=sys.stderr)
+    try:
+        result = json.loads(out.stdout)
+    except json.JSONDecodeError:
+        print(f"  ! claude -p failed ({out.returncode}): {(out.stderr or out.stdout)[-500:]}", file=sys.stderr)
         return None
-    return response.parsed_output
+    data = result.get("structured_output")
+    if result.get("is_error") or not isinstance(data, dict) or set(data) != set(FIELDS):
+        print(f"  ! no usable write-up for {facts['name']}: {str(result.get('result'))[:300]}", file=sys.stderr)
+        return None
+    return SimpleNamespace(**data)
 
 
 # --------------------------------------------------------------------------- rendering
@@ -237,7 +273,7 @@ def inline(text: str) -> str:
     return out
 
 
-def render_card(w: Writeup, facts: dict) -> str:
+def render_card(w: SimpleNamespace, facts: dict) -> str:
     meta = ""
     if w.badge:
         meta += f'<span class="badge">{html.escape(w.badge)}</span>'
@@ -268,7 +304,7 @@ def render_card(w: Writeup, facts: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
-def render_resume_entry(w: Writeup) -> str:
+def render_resume_entry(w: SimpleNamespace) -> str:
     def plain(s: str) -> str:
         return s.replace("`", "").replace("**", "").strip()
 
@@ -338,7 +374,7 @@ def main() -> int:
         print(f"{args.repo} is already on the portfolio; remove its card, resume entry and state.json line first", file=sys.stderr)
         return 1
     if args.repo and not candidates:
-        print(f"no repo named {args.repo!r} under {owner} (private repos need GITHUB_TOKEN)", file=sys.stderr)
+        print(f"no repo named {args.repo!r} under {owner} (is `gh` logged in?)", file=sys.stderr)
         return 1
     if not candidates:
         print("no new repos")
@@ -347,7 +383,6 @@ def main() -> int:
     if args.list:
         return 0
 
-    client = None
     index = INDEX.read_text(encoding="utf-8")
     resume = RESUME.read_text(encoding="utf-8")
     card_examples = section(index, '<section id="projects"', "</section>")
@@ -368,9 +403,8 @@ def main() -> int:
             print("  README still a draft and unchanged since last check")
             continue
 
-        client = client or anthropic.Anthropic()
         facts = repo_facts(owner, r, readme)
-        w = write_up(client, facts, card_examples, resume_examples)
+        w = write_up(facts, card_examples, resume_examples)
         if w is None:
             continue
         if not w.readme_ready:

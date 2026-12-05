@@ -1,4 +1,2 @@
-anthropic>=2.17
 markdown>=3.6
 playwright>=1.50
-pydantic>=2
