@@ -48,6 +48,16 @@
       "status": "preexisting",
       "date": "2026-12-04"
     },
+    "galaxy-buds-ssc-fedora": {
+      "status": "added",
+      "date": "2026-12-07",
+      "title": "Galaxy Buds SSC on Fedora: One-Command Samsung Codec Installer"
+    },
+    "gnome-ai-usage": {
+      "status": "added",
+      "date": "2026-12-07",
+      "title": "AI Usage: Claude Code Token Usage in the GNOME Top Bar"
+    },
     "Google-Data-Analytics-Notes-and-R-Programming": {
       "status": "preexisting",
       "date": "2026-12-04"
@@ -116,6 +126,11 @@
     "suhasrahul.github.io": {
       "status": "preexisting",
       "date": "2026-12-04"
+    },
+    "voice-isolation": {
+      "status": "added",
+      "date": "2026-12-07",
+      "title": "Voice Isolation: Local Noise-Cancelling Microphone for Fedora GNOME"
     },
     "winget-pkgs": {
       "status": "preexisting",

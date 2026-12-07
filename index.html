@@ -276,7 +276,7 @@
     <ul class="stats">
       <li><b>4</b><span>hackathon builds</span></li>
       <li><b>2</b><span>research papers published</span></li>
-      <li><b>13</b><span>projects built</span></li>
+      <li><b>16</b><span>projects built</span></li>
       <li><b>3.9</b><span>M.S. GPA, Cleveland State</span></li>
     </ul>
   </div>
@@ -475,6 +475,47 @@
         </article>
 
         <!-- auto-projects: new project cards are inserted below this line by automation/sync_projects.py -->
+
+        <article class="card">
+          <div class="meta"><span>Linux · Audio</span></div>
+          <h3>Voice Isolation: Local Noise-Cancelling Microphone for Fedora GNOME</h3>
+          <p>Adds a filtered <strong>Voice Isolation</strong> microphone to Fedora through PipeWire, so background noise is removed locally in Zoom, Google Meet, Discord or any other app. You can turn it on from a GNOME Quick Settings toggle or the command line.</p>
+          <ul>
+            <li>Uses <strong>RNNoise</strong> through a LADSPA plugin when it's installed, and falls back to PipeWire's built-in <strong>WebRTC</strong> noise suppression, so it works without any download.</li>
+            <li>Turning it on makes the filtered mic the system default. Turning it off restores the previous microphone. The Python CLI (<code>voice-isolation on --mic NAME</code>) and the GJS extension share state, so either one can undo the other.</li>
+            <li>Unit tests run against a simulated audio server and check that the CLI and the extension write the same PipeWire configuration. An opt-in live test switches between both engines on real audio and then restores the original setup.</li>
+          </ul>
+          <div class="tags"><span class="tag">PipeWire</span><span class="tag">RNNoise</span><span class="tag">GNOME Shell</span><span class="tag">Python</span><span class="tag">GJS</span><span class="tag">WebRTC</span></div>
+          <div class="links"><a href="https://github.com/suhasrahul/voice-isolation">Repo →</a></div>
+        </article>
+
+        <article class="card">
+          <div class="meta"><span class="badge">Released v1.1</span><span>Linux · Developer tools</span></div>
+          <h3>AI Usage: Claude Code Token Usage in the GNOME Top Bar</h3>
+          <p>A GNOME Shell extension that shows today's Claude Code token count in the top bar, with a click-open breakdown per model. It reads Claude Code's local logs directly, so it needs <strong>no API key and no network access</strong>.</p>
+          <ul>
+            <li>Breaks down input, output and cache tokens per model for Today, 7 days, Month and All time, with share bars, and refreshes every minute.</li>
+            <li>Counts each reply <strong>once</strong> by message id and request id, because Claude Code splits replies across log lines and resumed sessions repeat earlier ones.</li>
+            <li>Caches parsed log files in <code>~/.cache/ai-usage/</code> by size and modification time, so each refresh reads only new lines. A Python parser does the counting and can also print the numbers as JSON.</li>
+            <li>Supports GNOME Shell 48 to 51 and installs through a script or a release zip that <code>gnome-extensions</code> installs.</li>
+          </ul>
+          <div class="tags"><span class="tag">GNOME Shell</span><span class="tag">JavaScript</span><span class="tag">Python</span><span class="tag">Claude Code</span><span class="tag">CSS</span></div>
+          <div class="links"><a href="https://github.com/suhasrahul/gnome-ai-usage">Repo →</a><a href="https://github.com/suhasrahul/gnome-ai-usage/releases/latest">Download →</a></div>
+        </article>
+
+        <article class="card">
+          <div class="meta"><span class="badge">Experimental</span><span>Linux · Bluetooth audio</span></div>
+          <h3>Galaxy Buds SSC on Fedora: One-Command Samsung Codec Installer</h3>
+          <p>A one-command installer that lets Galaxy Buds use <strong>Samsung's own Seamless Codec (SSC)</strong> from a Fedora laptop instead of AAC. It builds, tests and installs the reverse-engineered PipeWire plugin from lori28167/SamsungScalableCodec-linux; the codec work is that project's, and this repo is the installer.</p>
+          <ul>
+            <li>Installs the build tools (<code>meson</code>, <code>pipewire-devel</code>, <code>bluez-libs-devel</code>), fetches and builds the plugin, and <strong>runs its tests first; nothing is installed if they fail</strong>.</li>
+            <li>Restarts WirePlumber, reconnects the Buds and reports the codec in use. If the Buds refuse SSC, PipeWire falls back to AAC/SBC on its own.</li>
+            <li>Exposes SSC (44.1/48 kHz, up to 229 kbit/s) and an experimental UHQ profile (96 kHz / 24-bit, up to 584 kbit/s), with <code>--status</code> and <code>--uninstall</code> modes.</li>
+            <li>Tested on Galaxy Buds3 Pro with Fedora 45 and PipeWire 1.6.12.</li>
+          </ul>
+          <div class="tags"><span class="tag">Bash</span><span class="tag">PipeWire</span><span class="tag">WirePlumber</span><span class="tag">Bluetooth A2DP</span><span class="tag">Fedora</span><span class="tag">Meson</span></div>
+          <div class="links"><a href="https://github.com/suhasrahul/galaxy-buds-ssc-fedora">Repo →</a></div>
+        </article>
 
         <article class="card">
           <div class="meta"><span class="badge">Research demo</span><span>Medical imaging · Computer vision</span></div>

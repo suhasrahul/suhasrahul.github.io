@@ -30,6 +30,24 @@ Machine learning engineer focused on computer vision, image processing, and on-d
 
 <!-- auto-projects: new projects are inserted below this line by automation/sync_projects.py -->
 
+**Voice Isolation: Local Noise-Cancelling Microphone for Fedora GNOME** | Python, JavaScript (GJS), PipeWire, RNNoise, GNOME Shell, Shell
+
+- Built a local noise-cancelling virtual microphone for Fedora on PipeWire. It works in any app, including Zoom, Google Meet and Discord, and can be turned on from a GNOME Quick Settings toggle or the command line.
+- Used RNNoise through a LADSPA plugin, with an automatic fallback to PipeWire's built-in WebRTC noise suppression. Turning it on sets the filtered mic as the default, and turning it off restores the previous one. The CLI and the extension share state.
+- Wrote unit tests against a simulated audio server that check the Python CLI and the GJS extension backend produce the same PipeWire configuration, plus opt-in live tests that switch between both engines on real audio.
+
+**AI Usage: Claude Code Token Usage in the GNOME Top Bar** | JavaScript, GNOME Shell, Python, Shell, CSS | Released v1.1
+
+- Built a GNOME Shell extension for GNOME 48 to 51 that shows today's Claude Code token usage in the top bar. Its popup breaks usage down per model into input, output and cache tokens across four time ranges.
+- Wrote a Python log parser that counts each reply once by message id and request id, since replies span several log lines and resumed sessions repeat them. It caches parsed files by size and modification time, so each refresh reads only new lines.
+- Designed it to stay private, with no API key and no network access: it reads only ~/.claude/projects. It ships with an install script and a packaged release zip.
+
+**Galaxy Buds SSC on Fedora: One-Command Samsung Codec Installer** | Bash, PipeWire, WirePlumber, BlueZ, Meson, Fedora Linux | Experimental
+
+- Wrote a one-command Bash installer that enables the Samsung Seamless Codec for Galaxy Buds on Fedora. It builds a reverse-engineered PipeWire plugin from an open-source upstream project, so the Buds can use SSC instead of AAC.
+- Automated the full setup: installs dependencies, builds the plugin with Meson, runs its tests before anything is installed, restarts WirePlumber, reconnects the device and reports the active codec. It also has status and uninstall modes.
+- Tested on Galaxy Buds3 Pro with Fedora 45 and PipeWire 1.6.12. The installer exposes standard SSC (up to 229 kbit/s) and an experimental 96 kHz / 24-bit UHQ profile, and falls back to AAC/SBC if the Buds refuse SSC.
+
 **OCT RetinaLayers: Retinal Layer Segmentation and Photoreceptor Biomarkers** | Python, PyTorch, MONAI, FiftyOne, FastAPI, Gradio, Docker | Research demo
 
 - Trained a MONAI U-Net to segment 7 retinal layers and fluid in OCT B-scans from the Duke DME dataset. Under 5-fold cross-validation split by patient, it reached a mean Dice of 0.818 against the reference grader, above the 0.784 agreement between the two expert graders.
