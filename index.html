@@ -255,7 +255,7 @@
 
 <main id="main">
   <div class="wrap">
-    <div class="banner"><canvas id="city" role="img" aria-label="Pixel-art night city with a moon, twinkling stars and lit windows."></canvas></div>
+    <div class="banner"><canvas id="city" role="img" aria-label="Pixel-art San Francisco skyline with the Golden Gate Bridge, a moon, twinkling stars and lit windows."></canvas></div>
   </div>
   <div class="wrap hero" id="top">
     <div>
@@ -605,7 +605,7 @@
   var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   function rng(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
-  var stars = [], far = [], near = [], petals = [], poleX = 0;
+  var stars = [], far = [], near = [], petals = [];
   function makeWin(r, w, h, p) {
     var out = [];
     for (var y = 2; y < h - 1; y += 3) for (var x = 1; x < w - 1; x += 2)
@@ -620,7 +620,6 @@
     while (x < W) { var w = 6 + (r() * 9 | 0), h = 10 + (r() * Math.max(6, gy * 0.38) | 0); far.push({ x: x, w: w, h: h, win: makeWin(r, w, h, 0.12) }); x += w + (r() * 2 | 0); }
     near = []; x = -2;
     while (x < W) { var w2 = 9 + (r() * 12 | 0), h2 = 8 + (r() * Math.max(6, gy * 0.32) | 0); near.push({ x: x, w: w2, h: h2, win: makeWin(r, w2, h2, 0.28), sign: r() < 0.2 }); x += w2 + 2 + (r() * 5 | 0); }
-    poleX = Math.round(W * 0.62);
     petals = []; for (var j = 0; j < Math.max(6, W / 14); j++) petals.push({ x: r() * W, y: r() * H, vx: 0.06 + r() * 0.08, vy: 0.04 + r() * 0.05, p: r() * 6.28 });
   }
   function resize() {
@@ -660,13 +659,6 @@
       var b = far[i]; lx.fillStyle = "#2a2b3d"; lx.fillRect(b.x, gy - b.h, b.w, b.h);
       for (var k = 0; k < b.win.length; k++) px(b.x + b.win[k].x, gy - b.h + b.win[k].y, "#6c7086");
     }
-    lx.fillStyle = "#11111b"; lx.fillRect(poleX, gy - Math.round(gy * 0.75), 1, Math.round(gy * 0.75));
-    var top = gy - Math.round(gy * 0.72);
-    lx.fillRect(poleX - 4, top, 9, 1); lx.fillRect(poleX - 3, top + 3, 7, 1);
-    for (var wi = 0; wi < 2; wi++) for (var x = 0; x < W; x++) {
-      var seg = x < poleX ? x / poleX : (x - poleX) / Math.max(1, W - poleX);
-      px(x, Math.round(top + wi * 3 + Math.sin(seg * Math.PI) * (4 + wi)), "#313244");
-    }
     for (var j = 0; j < near.length; j++) {
       var n = near[j]; lx.fillStyle = "#181825"; lx.fillRect(n.x, gy - n.h, n.w, n.h);
       lx.fillStyle = "#1e1e2e"; lx.fillRect(n.x, gy - n.h, n.w, 1);
@@ -679,8 +671,39 @@
         lx.fillRect(n.x + n.w - 2, gy - n.h + 2, 1, Math.min(8, n.h - 4));
       }
     }
+    drawBridge();
     lx.fillStyle = "#313244"; lx.fillRect(0, gy, W, H - gy);
     lx.fillStyle = "#6c7086"; lx.fillRect(0, gy, W, 1);
+  }
+  function drawBridge() {
+    var left = Math.round(W * 0.22), right = Math.round(W * 0.59);
+    var deck = gy - 6, peak = Math.round(gy * 0.2);
+    var approach = Math.round(W * 0.21), start = left - approach, end = right + approach;
+    var previous = deck;
+    for (var x = start; x <= end; x++) {
+      var u = (x - left) / (right - left);
+      var sag = x < left ? (left - x) / approach :
+                x > right ? (x - right) / approach : 4 * u * (1 - u) * 0.78;
+      var y = peak + Math.round((deck - peak) * sag);
+      if ((x - left) % 4 === 0) {
+        lx.fillStyle = "#91414a"; lx.fillRect(x, y, 1, deck - y);
+        px(x, deck - 1, "#ffda96");
+      }
+      lx.fillStyle = "#ef7957";
+      lx.fillRect(x, y > previous ? previous + 1 : y, 1, Math.max(1, Math.abs(previous - y)));
+      previous = y;
+    }
+    lx.fillStyle = "#b34739"; lx.fillRect(start, deck, end - start + 1, 2);
+    lx.fillStyle = "#602d39"; lx.fillRect(start, deck + 1, end - start + 1, 1);
+    for (var tower of [left, right]) {
+      lx.fillStyle = "#d95740";
+      lx.fillRect(tower - 2, peak - 1, 1, gy - peak + 1);
+      lx.fillRect(tower + 2, peak - 1, 1, gy - peak + 1);
+      for (var bar = peak; bar < deck; bar += 4) lx.fillRect(tower - 1, bar, 3, 1);
+      px(tower - 2, peak - 2, "#ffad83");
+      px(tower + 2, peak - 2, "#ffad83");
+      lx.fillStyle = "#663344"; lx.fillRect(tower - 3, gy - 2, 7, 2);
+    }
   }
   function drawPetals(dt, t) {
     for (var i = 0; i < petals.length; i++) {
