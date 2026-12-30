@@ -89,10 +89,10 @@
   .theme-btn:hover { color: var(--text); border-color: var(--accent); }
   @media (max-width: 760px) { .nav ul { justify-content: flex-start; } }
 
-  /* City banner */
+  /* Animated banner */
   .banner { margin-top: 28px; border-radius: 16px; overflow: hidden; border: 1px solid var(--line); background: #1e1e2e; }
-  #city { display: block; width: 100%; height: 190px; image-rendering: pixelated; }
-  @media (max-width: 600px) { .banner { margin-top: 16px; } #city { height: 130px; } }
+  .banner img { display: block; width: 100%; height: auto; }
+  @media (max-width: 600px) { .banner { margin-top: 16px; } }
 
   /* Hero */
   .hero { display: grid; grid-template-columns: 1fr auto; gap: 32px; align-items: center; padding-top: 44px; padding-bottom: 64px; }
@@ -255,7 +255,7 @@
 
 <main id="main">
   <div class="wrap">
-    <div class="banner"><canvas id="city" role="img" aria-label="Pixel-art night city with a moon, twinkling stars and lit windows."></canvas></div>
+    <div class="banner"><img src="assets/sf-coder-banner.gif" alt="Pixel-art scene of someone coding at a desk by a window overlooking the city at night." width="640" height="360" fetchpriority="high"></div>
   </div>
   <div class="wrap hero" id="top">
     <div>
