@@ -96,7 +96,7 @@
 
   /* Hero */
   .hero { display: grid; grid-template-columns: 1fr auto; gap: 32px; align-items: center; padding-top: 44px; padding-bottom: 64px; }
-  .cat-wrap { position: relative; justify-self: end; }
+  .cat-wrap { position: relative; justify-self: end; border: 0; background: transparent; padding: 0; cursor: pointer; }
   #cat { display: block; width: 216px; height: 204px; image-rendering: pixelated; }
   .cat-wrap::after { content: ""; position: absolute; left: 18%; right: 22%; bottom: 2px; height: 8px; border-radius: 50%; background: var(--line-strong); opacity: .6; z-index: -1; }
   @media (max-width: 720px) {
@@ -255,7 +255,7 @@
 
 <main id="main">
   <div class="wrap">
-    <div class="banner"><canvas id="city" role="img" aria-label="Pixel-art San Francisco skyline with the Golden Gate Bridge, hills, and moonlit water."></canvas></div>
+    <div class="banner"><canvas id="city" role="img" aria-label="Pixel-art San Francisco skyline with the Golden Gate Bridge, hills, and San Francisco Bay."></canvas></div>
   </div>
   <div class="wrap hero" id="top">
     <div>
@@ -269,9 +269,9 @@
         <a class="btn" href="mailto:suhasrahulac@gmail.com">Email me</a>
       </div>
     </div>
-    <div class="cat-wrap">
+    <button type="button" class="cat-wrap" aria-label="Play with the coding cat" title="Click to play with the cat">
       <canvas id="cat" role="img" aria-label="Pixel-art cat in a purple hoodie typing on a laptop in its lap."></canvas>
-    </div>
+    </button>
     <ul class="stats">
       <li><b>4</b><span>hackathon builds</span></li>
       <li><b>2</b><span>research papers published</span></li>
@@ -623,25 +623,39 @@
   }
   function px(x, y, c) { lx.fillStyle = c; lx.fillRect(x, y, 1, 1); }
 
-  var bands = ["#11111b", "#151521", "#181825", "#1e1e2e", "#25233a", "#2e2944", "#3a2f4f", "#47355a", "#57406a"];
+  var daylight = ["#739dd9","#80afe5","#8ebfeb","#9ecff1","#b2def4","#c5e6f6","#ffe2ca","#ffd4bc","#ffc7b1"];
+  var night = getComputedStyle(document.documentElement).colorScheme === "dark";
+  var dusk = ["#11111b", "#151521", "#181825", "#1e1e2e", "#25233a", "#2e2944", "#3a2f4f", "#47355a", "#57406a"];
   function drawSky(t) {
+    var bands = night ? dusk : daylight;
     var bh = gy / bands.length;
     for (var i = 0; i < bands.length; i++) {
       var y0 = Math.round(i * bh), y1 = Math.round((i + 1) * bh);
       lx.fillStyle = bands[i]; lx.fillRect(0, y0, W, y1 - y0);
       if (i + 1 < bands.length) { lx.fillStyle = bands[i + 1]; for (var x = (y1 % 2); x < W; x += 2) lx.fillRect(x, y1 - 1, 1, 1); }
     }
-    for (var s = 0; s < stars.length; s++) {
+    for (var s = 0; night && s < stars.length; s++) {
       var st = stars[s], v = Math.sin(t * 0.001 * st.s + st.p);
       if (v > -0.2) px(st.x, st.y, v > 0.7 ? "#f5e0dc" : "#7f849c");
+    }
+    var meteor = (t + 12000) % 18000;
+    if (night && meteor < 850) {
+      for (var k = 0; k < 12; k++) {
+        var step = Math.floor(meteor / 18) - k;
+        if (step >= 0 && step < 34)
+          px(Math.round(W*.48)-step, 2+Math.floor(step/3), k < 2 ? "#fff5dd" : k < 6 ? "#b4befe" : "#615c83");
+      }
     }
     var mx = Math.round(W * 0.87), my = Math.round(gy * 0.3), mr = 5;
     for (var dy = -mr - 2; dy <= mr + 2; dy++) for (var dx = -mr - 2; dx <= mr + 2; dx++) {
       var d = dx * dx + dy * dy;
-      if (d <= mr * mr) px(mx + dx, my + dy, "#f9e2af");
+      if (!night) {
+        if (d <= 30) px(mx+dx,my+dy,"#fff5b6");
+        else if (d <= 49) px(mx+dx,my+dy,"#ffdc94");
+      } else if (d <= mr * mr) px(mx + dx, my + dy, "#f9e2af");
       else if (d <= (mr + 2) * (mr + 2) && (dx + dy) % 2 === 0) px(mx + dx, my + dy, "#45475a");
     }
-    px(mx - 2, my - 1, "#f2cdcd"); px(mx + 1, my + 2, "#f2cdcd"); px(mx + 2, my - 2, "#f2cdcd");
+    if (night) { px(mx - 2, my - 1, "#f2cdcd"); px(mx + 1, my + 2, "#f2cdcd"); px(mx + 2, my - 2, "#f2cdcd"); }
   }
   function drawBay(t) {
     var r = rng(1337), horizon = Math.round(H * .62);
@@ -659,22 +673,22 @@
         box(x,y,1,bottom-y,color);
       }
     }
-    ridge([[0,.35],[.09,.39],[.14,.32],[.25,.5],[.34,.45],[.48,.54],[.68,.49],[.76,.45],[.84,.47],[.94,.29],[1,.32]], horizon, "#574566");
-    ridge([[0,.4],[.12,.48],[.18,.46],[.31,.56],[.6,.54],[.74,.53],[.88,.44],[.91,.46],[1,.38]], horizon, "#38334f");
+    ridge([[0,.35],[.09,.39],[.14,.32],[.25,.5],[.34,.45],[.48,.54],[.68,.49],[.76,.45],[.84,.47],[.94,.29],[1,.32]], horizon, night ? "#574566" : "#a299bf");
+    ridge([[0,.4],[.12,.48],[.18,.46],[.31,.56],[.6,.54],[.74,.53],[.88,.44],[.91,.46],[1,.38]], horizon, night ? "#38334f" : "#7786ac");
     for (var x = 0; x < W; x += 3) {
       var downtown = Math.max(0, 1 - Math.abs(x/W - .54) * 6);
       var h = Math.round(H * (.025 + r() * (.04 + downtown * .21)));
       var roof = horizon - h;
-      box(x,roof,4,h,r() < .5 ? "#28263f" : "#34304b");
-      if (downtown > .7) box(x+1,roof-2,1,2,"#312944");
+      box(x,roof,4,h,r() < .5 ? (night ? "#28263f" : "#617793") : (night ? "#34304b" : "#8195af"));
+      if (downtown > .7) box(x+1,roof-2,1,2,night ? "#312944" : "#617390");
       for (var y = roof+1; y < horizon; y += 2) {
-        if (r() < .55) px(x+1,y,Math.sin(t*.001+x+y) > .75 ? "#f9e2af" : "#b68a91");
+        if (r() < .55) px(x+1,y,!night ? "#bad7e6" : Math.sin(t*.001+x+y) > .75 ? "#f9e2af" : "#b68a91");
       }
       if (r() < .8) box(x,horizon-1,2,1,"#efb290");
     }
     for (var y = horizon; y < H; y++) {
       var depth = (y-horizon)/(H-horizon);
-      box(0,y,W,1,["#423d60","#353652","#292d4a","#20233c"][Math.floor(depth*4)]);
+      box(0,y,W,1,(night ? ["#423d60","#353652","#292d4a","#20233c"] : ["#90ccde","#78bbd6","#61a6cb","#528db8"])[Math.floor(depth*4)]);
       for (var j = 0; j < W/7; j++) {
         var x = Math.floor(r()*W);
         var light = Math.min(Math.abs(x-nearX),Math.abs(x-farX));
@@ -682,15 +696,38 @@
         var c = ripple > .5 ? "#504767" : "#30304a";
         if (light < 4 + r()*5) c = ripple > .35 ? "#ef976c" : "#884959";
         else if (Math.abs(x-W*.87)<7 || depth < .12) c = ripple > .4 ? "#d09a91" : "#736080";
+        if (!night) c = ripple > .5 ? "#b6e3ef" : "#6aacc9";
         box(x,y,1+Math.floor(r()*5),1,c);
       }
     }
-    ridge([[0,.48],[.06,.54],[.15,.7],[.19,1],[.75,1],[.8,.74],[.87,.61],[.95,.53],[1,.51]],H,"#232238");
-    drawBridge(nearX,farX);
-    ridge([[0,.55],[.05,.59],[.08,.67],[.14,.75],[.16,.86],[.2,.94],[.25,1],[.83,1],[.9,.84],[.94,.8],[1,.74]],H,"#121421");
+    // Thin banks of fog drift behind the bridge.
+    lx.globalAlpha = night ? .13 : .36;
+    for (var i = 0; i < 3; i++) {
+      var drift = Math.round((t*.003 + i*W*.46) % (W+90)) - 90;
+      var level = Math.round(H*.46)+i*3;
+      box(drift,level,80,2,"#e4e3f6");
+      box(drift+11,level-2,39,2,"#e4e3f6");
+      box(drift+21,level-3,18,1,"#e4e3f6");
+    }
+    lx.globalAlpha = 1;
+    // Ferries pass on separate tracks behind the towers.
+    for (var i = 0; i < 2; i++) {
+      var progress = (t/(42000+i*15000)+.36+i*.19)%1;
+      var x = Math.round(W*(i ? 1-progress : progress));
+      var y = Math.round(H*(.8+i*.1));
+      box(x+(i ? 4 : -11),y+2,8,1,night ? "#9386a7" : "#d4f6ff");
+      box(x-5,y,11,1,"#24243c");
+      box(x-4,y+1,9,1,"#24243c");
+      box(x-3,y-2,7,2,"#f4ede1");
+      box(x-2,y-1,5,1,night ? "#ffbc69" : "#526381");
+      box(x,y-3,2,1,"#dc5948");
+    }
+    ridge([[0,.48],[.06,.54],[.15,.7],[.19,1],[.75,1],[.8,.74],[.87,.61],[.95,.53],[1,.51]],H,night ? "#232238" : "#4b6881");
+    drawBridge(nearX,farX,t);
+    ridge([[0,.55],[.05,.59],[.08,.67],[.14,.75],[.16,.86],[.2,.94],[.25,1],[.83,1],[.9,.84],[.94,.8],[1,.74]],H,night ? "#121421" : "#29485e");
   }
 
-  function drawBridge(left,right) {
+  function drawBridge(left,right,t) {
     var span = right-left, top = Math.round(H*.18);
     function road(x) { return Math.round(H*(.72 - .14*(x-left)/span)); }
     for (var x = 0; x < W; x++) {
@@ -705,6 +742,14 @@
       px(x,deck+1,"#953942");
       px(x,deck+2,"#351e32");
       if (x%7 === 0) px(x,deck-1,"#ffe1a1");
+    }
+    for (var i = 0; i < 8; i++) {
+      var pos = (t*(.009+i%3*.002)+i*W/8)%W;
+      var car = Math.floor(i%2 ? W-pos : pos);
+      var lane = road(car)-1;
+      lx.fillStyle = i%2 ? "#ab3141" : "#45475a";
+      lx.fillRect(car-1,lane,3,1);
+      px(car+(i%2 ? -1 : 1),lane,i%2 ? "#ff7668" : "#fff4c4");
     }
     function drawHanger(x,y,deck) {
       lx.fillStyle = "#894656";
@@ -736,6 +781,12 @@
     ctx.drawImage(low, 0, 0, W * P, H * P);
   }
 
+  function syncScene() {
+    night = getComputedStyle(document.documentElement).colorScheme === "dark";
+    render(reduce ? 0 : performance.now());
+  }
+  new MutationObserver(syncScene).observe(document.documentElement, { attributeFilter: ["data-theme"] });
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", syncScene);
   resize();
   if ("ResizeObserver" in window) new ResizeObserver(function () { resize(); render(0); }).observe(cv);
   if (reduce) { render(0); return; }
@@ -824,12 +875,24 @@
 
   var st = { t: 0, typing: true, phase: 0, paw: 0, pawT: 0, blinkT: 0, tail: 0, tailT: 0, spawnT: 0, parts: [] };
 
+  var reactions = ["wave", "stretch", "coffee", "nap"];
+  var reaction = "", nextReaction = 0, started = 0, resetTimer;
+  cv.parentElement.addEventListener("click", function () {
+    reaction = reactions[nextReaction];
+    nextReaction = (nextReaction + 1) % reactions.length;
+    started = st.t;
+    st.parts.length = 0;
+    clearTimeout(resetTimer);
+    resetTimer = setTimeout(function () { reaction = ""; draw(); }, 2400);
+    draw();
+  });
+
   function frameRows() {
     var rows = BASE.slice();
-    if (st.typing) {
+    if (st.typing && !reaction) {
       if (st.paw === 0) setAt(rows, 16, 9, "KKK"); else setAt(rows, 16, 18, "KKK");
     }
-    if (st.blinkT > 3300) {
+    if (reaction === "nap" || reaction === "stretch" || st.blinkT > 3300) {
       setAt(rows, 9, 11, "FF"); setAt(rows, 9, 17, "FF");
       setAt(rows, 10, 11, "KK"); setAt(rows, 10, 17, "KK");
     }
@@ -844,10 +907,25 @@
   function draw() {
     if (!cssW) return;
     lx.clearRect(0, 0, GW, GH);
+    var beat = Math.floor((st.t-started)/300)%2;
     blit(frameRows(), OX, OY);
+    if (reaction === "wave" || reaction === "stretch") {
+      var paw = [".KKK.", "KFFFK", "KFPFK", "KFFFK", "KHHHK", "KHHHK", "KHHHK", "KHHHK", "KHHHK", "KHHHK", "KHHHK"];
+      if (reaction === "stretch") {
+        blit(paw, OX+1, OY+4+beat);
+        blit(paw, OX+24, OY+4+beat);
+      } else {
+        blit(paw.slice(0,8), OX+24+beat, OY+8);
+      }
+    } else if (reaction === "coffee") {
+      blit([".W.W...", "..W.W..", "WWWWWW.", "WEEEEWK", "WPPPPWK", "WPPPPWK", ".WWWWW."], OX+12, OY+10-beat);
+    } else if (reaction === "nap") {
+      blit(["LLLL","..L.",".L..","LLLL"], OX+25, 5-beat);
+      blit(["LLL",".L.","LLL"], OX+30, 1+beat);
+    }
     blit(TAILS[st.tail], OX + 27, OY + 18);
     // soft screen glow on the face while coding
-    if (st.typing) {
+    if (st.typing && !reaction) {
       lx.globalAlpha = 0.10 + 0.05 * Math.sin(st.t * 0.01);
       lx.fillStyle = "#cba6f7"; lx.fillRect(OX + 9, OY + 11, 12, 3);
       lx.globalAlpha = 1;
@@ -867,7 +945,9 @@
     ctx.globalAlpha = 1;
   }
   function update(dt) {
-    st.t += dt; st.phase += dt; st.blinkT = (st.blinkT + dt) % 3450;
+    st.t += dt;
+    if (reaction) return;
+    st.phase += dt; st.blinkT = (st.blinkT + dt) % 3450;
     // type in bursts, then pause and think
     if (st.typing && st.phase > 4200) { st.typing = false; st.phase = 0; }
     else if (!st.typing && st.phase > 1600) { st.typing = true; st.phase = 0; }
