@@ -91,7 +91,7 @@
 
   /* Animated banner */
   .banner { margin-top: 28px; border-radius: 16px; overflow: hidden; border: 1px solid var(--line); background: #1e1e2e; }
-  .banner img { display: block; width: 100%; height: auto; }
+  .banner picture, .banner img { display: block; width: 100%; height: auto; }
   @media (max-width: 600px) { .banner { margin-top: 16px; } }
 
   /* Hero */
@@ -255,7 +255,7 @@
 
 <main id="main">
   <div class="wrap">
-    <div class="banner"><img src="assets/sf-coder-banner.gif" alt="Pixel-art scene of someone coding at a desk by a window overlooking the city at night." width="640" height="360" fetchpriority="high"></div>
+    <div class="banner"><picture><source srcset="assets/sf-coder-banner.gif" type="image/gif" media="(prefers-reduced-motion: no-preference)"><img src="assets/sf-coder-banner.png" alt="Pixel-art scene of a person coding at a desk with the moonlit Bay and red suspension bridge outside." width="2244" height="448" fetchpriority="high"></picture></div>
   </div>
   <div class="wrap hero" id="top">
     <div>
