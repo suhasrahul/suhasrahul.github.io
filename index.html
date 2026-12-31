@@ -275,7 +275,7 @@
     <ul class="stats">
       <li><b>4</b><span>hackathon builds</span></li>
       <li><b>2</b><span>research papers published</span></li>
-      <li><b>13</b><span>projects built</span></li>
+      <li><b>17</b><span>projects built</span></li>
       <li><b>3.9</b><span>M.S. GPA, Cleveland State</span></li>
     </ul>
   </div>
@@ -438,7 +438,7 @@
   <section id="projects" aria-labelledby="proj-h">
     <div class="wrap">
       <div class="sec-head"><h2 id="proj-h">Projects</h2></div>
-      <p class="sub">Computer vision, on-device ML, macOS tools and self-hosted agents first, then data and analytics work.</p>
+      <p class="sub">Computer vision, on-device ML, LLM infrastructure, developer tools and data analytics.</p>
       <div class="grid">
 
         <article class="card feature">
@@ -453,6 +453,38 @@
             <li>Evaluated with per-parameter MAE, SSIM and PSNR against baselines, plus a blind preference study.</li>
           </ul>
           <div class="tags"><span class="tag">Flutter</span><span class="tag">GLSL</span><span class="tag">PyTorch</span><span class="tag">TFLite INT8</span><span class="tag">MobileNetV3</span><span class="tag">MediaPipe</span></div>
+        </article>
+
+        <article class="card">
+          <div class="meta"><span class="badge">Open source</span><span>Agent orchestration</span></div>
+          <h3>Durable Agent Runtime</h3>
+          <p>Long-running LLM agents can pause for human approval, retry failed steps and resume from saved checkpoints. Agents use 20+ tools through Model Context Protocol (MCP) servers with scoped permissions.</p>
+          <p>I added OpenTelemetry tracing and a suite of 320 multi-step tasks. An LLM judge and exact-match checks score task completion and tool-call accuracy. Completion rose <strong>from 61% to 84%</strong> over five releases.</p>
+          <div class="tags"><span class="tag">Python</span><span class="tag">LangGraph</span><span class="tag">LangChain</span><span class="tag">MCP</span><span class="tag">PostgreSQL</span><span class="tag">FastAPI</span></div>
+        </article>
+
+        <article class="card">
+          <div class="meta"><span class="badge">Infrastructure</span><span>Model serving</span></div>
+          <h3>LLM Inference Gateway</h3>
+          <p>This Go gateway routes requests across hosted model APIs and self-hosted vLLM servers. It supports semantic caching, token-based rate limits, automatic fallbacks and per-team cost tracking.</p>
+          <p>In load tests, the gateway sustained <strong>1,500 requests per second</strong> with <strong>12 ms of p99 overhead</strong>. It cut spending on repeat queries by 38%.</p>
+          <div class="tags"><span class="tag">Go</span><span class="tag">gRPC</span><span class="tag">vLLM</span><span class="tag">Redis</span><span class="tag">Kubernetes (AWS EKS)</span><span class="tag">Prometheus</span></div>
+        </article>
+
+        <article class="card">
+          <div class="meta"><span class="badge">Fine-tuning</span><span>Text-to-SQL</span></div>
+          <h3>Text-to-SQL Fine-Tuning and Evaluation</h3>
+          <p>I fine-tuned Qwen2.5-Coder 7B with QLoRA and used schema-aware retrieval to help the model generate SQL from natural language questions.</p>
+          <p>Execution accuracy on the BIRD development set rose <strong>from 51% to 62%</strong>. I published the training code, evaluation harness and error analysis.</p>
+          <div class="tags"><span class="tag">PyTorch</span><span class="tag">Hugging Face</span><span class="tag">QLoRA</span><span class="tag">pgvector</span></div>
+        </article>
+
+        <article class="card">
+          <div class="meta"><span class="badge">GitHub App</span><span>Developer tools</span></div>
+          <h3>Pull Request Review Assistant</h3>
+          <p>This GitHub App uses syntax trees to retrieve relevant code, then uses an LLM to review changes and post inline comments.</p>
+          <p>In a retrospective evaluation of 200 pull requests, the assistant flagged <strong>71% of the defects</strong> maintainers later fixed.</p>
+          <div class="tags"><span class="tag">TypeScript</span><span class="tag">Python</span><span class="tag">GitHub Actions</span><span class="tag">Anthropic API</span></div>
         </article>
 
         <article class="card">
